@@ -1,0 +1,21 @@
+# Screenshot Clipper AI - Requirements
+
+## Browser Requirements
+- Google Chrome (version 88 or higher)
+- Chrome Extensions Developer Mode enabled
+
+## API Requirements
+- Google Gemini API Key
+  - Get your API key at: https://aistudio.google.com/app/apikey
+
+## No Additional Dependencies
+This extension uses only Chrome's built-in APIs:
+- desktopCapture API
+- scripting API
+- sidePanel API
+- storage API
+
+## Development
+- No Node.js packages required for basic functionality
+- For local development: Chrome browser with Developer Mode enabled
+- Load unpacked extension from: /Users/tharun/Desktop/chrome_extension/

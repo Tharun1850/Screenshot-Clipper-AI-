@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Screenshot Clipper AI</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #1a1a1a;
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 100%;
+    }
+
+    h1 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #f5f5f5;
+    }
+
+    /* Settings Section */
+    .settings-section {
+      background: #2a2a2a;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .settings-section h2 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #a0a0a0;
+      margin-bottom: 12px;
+    }
+
+    .api-key-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #3a3a3a;
+      border-radius: 6px;
+      background: #1a1a1a;
+      color: #ffffff;
+      font-size: 14px;
+      font-family: monospace;
+      margin-bottom: 8px;
+    }
+
+    .api-key-input:focus {
+      outline: none;
+      border-color: #4CAF50;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: #4CAF50;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #45a049;
+    }
+
+    .btn-secondary {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #2563eb;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .message {
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .message.success {
+      background: rgba(76, 175, 80, 0.1);
+      color: #4CAF50;
+      display: block;
+    }
+
+    .message.error {
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+      display: block;
+    }
+
+    .help-text {
+      font-size: 12px;
+      color: #808080;
+      margin-top: 8px;
+    }
+
+    .help-text a {
+      color: #3b82f6;
+      text-decoration: none;
+    }
+
+    .help-text a:hover {
+      text-decoration: underline;
+    }
+
+    /* Capture Section */
+    .capture-section {
+      display: none;
+    }
+
+    .image-container {
+      width: 100%;
+      margin-bottom: 16px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #2a2a2a;
+    }
+
+    #captured-image {
+      width: 100%;
+      display: block;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .btn-action {
+      flex: 1;
+      padding: 12px 16px;
+    }
+
+    .result-container {
+      background: #2a2a2a;
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 200px;
+    }
+
+    .result-container h2 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #a0a0a0;
+      margin-bottom: 12px;
+    }
+
+    #result-content {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #e0e0e0;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid #3b82f6;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error {
+      color: #ef4444;
+      padding: 12px;
+      background: rgba(239, 68, 68, 0.1);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .no-image {
+      text-align: center;
+      padding: 40px 20px;
+      color: #a0a0a0;
+    }
+
+    .no-image p {
+      margin-bottom: 8px;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 16px;
+      color: #3b82f6;
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Divider */
+    .section-divider {
+      border: none;
+      border-top: 1px solid #3a3a3a;
+      margin: 20px 0;
+    }
+
+    /* Citations */
+    .citations-card {
+      background: #2a2a2a;
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .citations-card h2 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #a0a0a0;
+      margin-bottom: 8px;
+    }
+
+    .citations-card .help-text {
+      margin-top: 0;
+      margin-bottom: 12px;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #ef4444;
+      border: 1px solid #ef4444;
+    }
+
+    .btn-outline:hover {
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    #citations-status {
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    #citations-status.status-success {
+      color: #4CAF50;
+    }
+
+    #citations-status.status-error {
+      color: #ef4444;
+    }
+
+    /* Citation list (PDF mode) */
+    .citations-list {
+      max-height: 500px;
+      overflow-y: auto;
+      margin-top: 12px;
+    }
+
+    .citation-item {
+      background: #333;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      transition: background 0.15s, transform 0.1s;
+      border: 1px solid transparent;
+    }
+
+    .citation-item:hover {
+      background: #3a3a3a;
+      border-color: #3b82f6;
+      transform: translateX(2px);
+    }
+
+    .citation-item .ref-header {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .citation-item .ref-num {
+      display: inline-block;
+      background: #3b82f6;
+      color: white;
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .citation-item .ref-title {
+      font-weight: 600;
+      color: #e0e0e0;
+      font-size: 13px;
+    }
+
+    .citation-item .ref-body {
+      color: #a0a0a0;
+      font-size: 12px;
+      margin-top: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .citation-item .ref-url {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #666;
+      font-family: monospace;
+      word-break: break-all;
+    }
+
+    .citation-item:hover .ref-url {
+      color: #888;
+    }
+
+    .citation-item .ref-link {
+      display: inline-block;
+      margin-top: 4px;
+      color: #3b82f6;
+      font-size: 12px;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .citation-item .ref-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Screenshot Clipper AI</h1>
+
+    <!-- Settings Section -->
+    <div id="settings-section" class="settings-section">
+      <h2>API Configuration</h2>
+      <input type="text" id="api-key" class="api-key-input" placeholder="Enter Google Gemini API Key" autocomplete="off" />
+      <button id="save-btn" class="btn btn-primary">Save API Key</button>
+      <div id="settings-message" class="message"></div>
+      <p class="help-text">
+        Get your API key from <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI Studio</a>
+      </p>
+    </div>
+
+    <!-- Capture Section -->
+    <div id="capture-section" class="capture-section">
+      <a href="#" id="back-link" class="back-link">← Back to Settings</a>
+
+      <button id="capture-btn" class="btn btn-secondary" style="margin-bottom: 16px;">
+        📸 Capture Screenshot
+      </button>
+
+      <div class="image-container">
+        <img id="captured-image" alt="Captured screenshot" />
+      </div>
+
+      <div class="actions" id="action-buttons" style="display: none;">
+        <button id="explain-btn" class="btn btn-primary btn-action">Explain</button>
+        <button id="annotate-btn" class="btn btn-secondary btn-action">Annotate</button>
+      </div>
+
+      <div class="result-container">
+        <h2>Result</h2>
+        <div id="result-content">
+          <div class="no-image">
+            <p>Click "Capture Screenshot" to start.</p>
+          </div>
+        </div>
+      </div>
+
+      <hr class="section-divider" />
+
+      <!-- Citation Tooltips -->
+      <div class="citations-card">
+        <h2>Citation Tooltips</h2>
+        <p class="help-text">
+          Detect citation markers (e.g. [1], [2]) on research papers and show reference tooltips on hover.
+        </p>
+        <button id="fetch-citations-btn" class="btn btn-secondary" style="margin-bottom: 6px;">
+          🔍 Fetch Citations
+        </button>
+        <button id="clear-citations-btn" class="btn btn-outline" style="display: none;">
+          Clear Citations
+        </button>
+        <div id="citations-status"></div>
+        <div id="citations-list" class="citations-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="lib/pdf.min.js"></script>
+  <script src="pdf-citations.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

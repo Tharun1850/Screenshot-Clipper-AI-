@@ -1,0 +1,17 @@
+{
+  "name": "screenshot-clipper-ai",
+  "version": "1.0.0",
+  "description": "Chrome extension for screenshot capture with AI-powered explanations and annotations",
+  "main": "background.js",
+  "scripts": {
+    "test": "echo \"No tests specified\" && exit 0"
+  },
+  "keywords": [
+    "chrome-extension",
+    "screenshot",
+    "ai",
+    "claude"
+  ],
+  "author": "",
+  "license": "MIT"
+}
